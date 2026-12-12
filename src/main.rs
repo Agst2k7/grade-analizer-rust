@@ -1,15 +1,49 @@
 use std::io;
 
-use crate::Step::MainMenu;
+fn clear_scr(){
+    print!("\x1B[2J\x1B[H");
+}
+
+fn get_max_grade_value() -> f64{
+    let mut input_str = String::new();
+
+    let mut valor: f64 = -1.0;
+
+    while valor == -1.0 {
+
+        println!("Insira o valor maximo de uma nota:");
+
+        io::stdin()
+        .read_line(&mut input_str)
+        .expect("Erro ao obter o input");
+    
+        if input_str.trim() == "q" || input_str.trim() == "Q" {
+            return -2.0;
+        }
+
+        valor = match input_str.trim().parse(){
+            Ok(n) => n,
+            Err(_) => {
+                println!("Entrada inválida.");
+                return -1.0;
+            }
+        };
+        input_str.clear();
+        return valor;
+    }
+
+    return valor;
+}
 
 fn get_grade_input() -> f64{
     let mut input_str = String::new();
-    println!("Insira uma nota (ex.: 9.5)");
-
+    clear_scr();
     
     let mut nota: f64 = -1.0;
 
     while nota == -1.0 {
+
+        println!("Insira uma nota (ex.: 9.5)");
 
         io::stdin()
         .read_line(&mut input_str)
@@ -45,6 +79,13 @@ fn add_grade(grades_vec: &mut Vec<f64>) -> i32{
     return 0;
 }
 
+fn calc_average(grades_vec: &Vec<f64>) -> f64{
+    let vec_len: usize =  grades_vec.len();
+    if vec_len == 0 { return -1.0 };
+
+    return grades_vec.iter().sum::<f64>() / vec_len as f64;
+}
+
 enum Step{
     MainMenu,
     AddGrade,
@@ -56,6 +97,7 @@ fn main() {
     let mut grades_vec: Vec<f64> = Vec::new();
     
     let mut step: Step = Step::MainMenu;
+    let mut max_grade_value: f64;
     loop{
         match step{
             Step::MainMenu => {
@@ -63,7 +105,10 @@ fn main() {
             }
 
             Step::AddGrade => {
-                let mut exit: i32 = 0;
+                
+                max_grade_value = get_max_grade_value();
+
+                let mut exit: i32;
                 loop{
                     exit = add_grade(&mut grades_vec);
                     if exit == 1 { break; }
@@ -73,14 +118,13 @@ fn main() {
 
             Step::Result => {
                 for grade in grades_vec.iter(){
-                    print!("{} -", grade);
+                    print!("{} ", grade);
                 }
+                println!("Media: {}", calc_average(&grades_vec));
                 step = Step::Exit;
             }
 
             Step::Exit => return,
         };
     }
-
-    
 }
