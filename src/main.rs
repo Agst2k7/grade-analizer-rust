@@ -4,6 +4,17 @@ fn clear_scr(){
     print!("\x1B[2J\x1B[H");
 }
 
+fn press_enter_to_continue(){
+    let mut str = String::new();
+    
+    println!("\n\nENTER para continuar");
+
+    io::stdin()
+        .read_line(&mut str)
+        .expect("error.");
+
+}
+
 fn get_max_grade_value() -> f64{
     let mut input_str = String::new();
 
@@ -42,8 +53,8 @@ fn get_grade_input() -> f64{
     let mut nota: f64 = -1.0;
 
     while nota == -1.0 {
-
-        println!("Insira uma nota (ex.: 9.5)");
+        clear_scr();
+        println!("Insira uma nota (ex.: 9.5 / 95.5)");
 
         io::stdin()
         .read_line(&mut input_str)
@@ -86,6 +97,10 @@ fn calc_average(grades_vec: &Vec<f64>) -> f64{
     return grades_vec.iter().sum::<f64>() / vec_len as f64;
 }
 
+fn calc_success_rate(average: &f64, max_grade_value: &f64) -> i32{
+    return (average*100.0 / max_grade_value) as i32;
+}
+
 enum Step{
     MainMenu,
     AddGrade,
@@ -97,8 +112,11 @@ fn main() {
     let mut grades_vec: Vec<f64> = Vec::new();
     
     let mut step: Step = Step::MainMenu;
-    let mut max_grade_value: f64;
+    let mut max_grade_value: f64 = 1.0;
+    let mut average_grade: f64 = 1.0;
+    let mut succes_rate: i32 = 1;
     loop{
+        clear_scr();
         match step{
             Step::MainMenu => {
                 step = Step::AddGrade;
@@ -117,10 +135,17 @@ fn main() {
             }
 
             Step::Result => {
+                average_grade = calc_average(&grades_vec);
+                succes_rate = calc_success_rate(&average_grade, &max_grade_value);
+                clear_scr();
+                print!("Notas inseridas: ");
                 for grade in grades_vec.iter(){
                     print!("{} ", grade);
                 }
-                println!("Media: {}", calc_average(&grades_vec));
+                println!();
+                println!("Media das notas: {}", average_grade);
+                println!("Aproveitamento: {}%", succes_rate);
+                press_enter_to_continue();
                 step = Step::Exit;
             }
 
