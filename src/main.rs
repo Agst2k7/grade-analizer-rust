@@ -54,7 +54,7 @@ fn get_grade_input() -> f64{
 
     while nota == -1.0 {
         clear_scr();
-        println!("Insira uma nota (ex.: 9.5 / 95.5)");
+        println!("Insira uma nota (ex.: 9.5 / 95.5), q para finalizar");
 
         io::stdin()
         .read_line(&mut input_str)
@@ -101,6 +101,22 @@ fn calc_success_rate(average: &f64, max_grade_value: &f64) -> i32{
     return (average*100.0 / max_grade_value) as i32;
 }
 
+fn is_aproved(grade: &f64, max_grade_value: &f64) -> bool {
+    return *grade >= (*max_grade_value*0.6);
+}
+
+fn count_aproved_and_not_aproved_subjects(grade_vec: &Vec<f64>, max_grade_value: &f64) -> (usize, usize){
+    let mut data: (usize, usize) = (0, 0); //(n subj aproved, n subj not aproved)
+    for grade in grade_vec.iter(){
+        if is_aproved(grade, max_grade_value){
+            data.0 = data.0 + 1;
+        } else {
+            data.1 = data.1 + 1;
+        }
+    }
+    return data;
+}
+
 enum Step{
     MainMenu,
     AddGrade,
@@ -113,8 +129,8 @@ fn main() {
     
     let mut step: Step = Step::MainMenu;
     let mut max_grade_value: f64 = 1.0;
-    let mut average_grade: f64 = 1.0;
-    let mut succes_rate: i32 = 1;
+    let mut average_grade: f64;
+    let mut succes_rate: i32;
     loop{
         clear_scr();
         match step{
@@ -137,14 +153,22 @@ fn main() {
             Step::Result => {
                 average_grade = calc_average(&grades_vec);
                 succes_rate = calc_success_rate(&average_grade, &max_grade_value);
+                let aproved_and_not_number: (usize, usize) = count_aproved_and_not_aproved_subjects(&grades_vec, &max_grade_value);
                 clear_scr();
                 print!("Notas inseridas: ");
                 for grade in grades_vec.iter(){
                     print!("{} ", grade);
                 }
                 println!();
-                println!("Media das notas: {}", average_grade);
+                println!("Media das notas: {:.2}", average_grade);
                 println!("Aproveitamento: {}%", succes_rate);
+
+                println!();
+                if aproved_and_not_number.1 == 0 {
+                    println!("\x1b[32mAprovado em todas as materias!\x1b[0m");
+                } else {
+                    println!("\x1b[31mReprovado em {} materia(s)\x1b[0m", aproved_and_not_number.1);
+                }
                 press_enter_to_continue();
                 step = Step::Exit;
             }
